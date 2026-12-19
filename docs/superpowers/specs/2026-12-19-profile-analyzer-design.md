@@ -218,6 +218,7 @@ Each failing sub-signal maps to one concrete tip (lighting, pose, framing, backg
 - Model: `GEMINI_MODEL` env var, a comma-separated fallback list (next model tried on 503/429/404). Default `gemini-3.5-flash-lite,gemini-3.5-flash` with minimal thinking (yes/no labels need no reasoning). Checked against the key's model list on 2026-12-19: 2.5 Flash is closed to new users, 3.5 Flash thinks past the 12 s timeout.
 - Structured output (JSON schema) with booleans + confidence only: `sunglasses`, `faceCovered`, `mirrorSelfie`, `heavyFilter`, `screenshot`, `aiLooking`, `illustration`, `unsafe`, plus `faceCount` (no appearance fields).
 - Timeout 12 s. On error/timeout, fall back to the Private result and show "Smart checks unavailable".
+- Rate limit (`server/rateLimit.ts`): 20 Smart photos per IP per hour and 300 per day per server instance. Over the limit the photo is scored on-device and the UI says so. In memory only: on Vercel each instance counts separately; move to Upstash/Vercel KV if abuse shows up.
 
 Reconciliation rules (shown in the Signals panel so the reviewer can see the checking):
 - Local always wins on face count, blur, lighting, resolution, framing.
