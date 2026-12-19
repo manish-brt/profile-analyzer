@@ -1,10 +1,10 @@
 // The Express app on its own: run locally by server/index.ts, on Vercel by api/index.ts.
 import express from 'express';
 import type { ErrorRequestHandler } from 'express';
-import type { AnalyzeRequest, AnalyzeResponse } from '../shared/types';
-import { geminiAvailable, geminiLabels } from './gemini';
-import { rankReports, scorePhoto } from './scoring';
-import { validate } from './validate';
+import type { AnalyzeRequest, AnalyzeResponse } from '../shared/types.js';
+import { geminiAvailable, geminiLabels } from './gemini.js';
+import { rankReports, scorePhoto } from './scoring.js';
+import { validate } from './validate.js';
 
 const app = express();
 app.disable('x-powered-by');

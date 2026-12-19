@@ -2,8 +2,8 @@
 // The photo is held in memory for this request only; it is never written or logged.
 
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import type { GeminiLabels } from '../shared/types';
-import { LABEL_KEYS } from '../shared/types';
+import type { GeminiLabels } from '../shared/types.js';
+import { LABEL_KEYS } from '../shared/types.js';
 
 // Comma-separated; the next model is tried when one is busy (503), rate-limited (429) or missing (404).
 const MODELS = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite,gemini-3.5-flash').split(',').map((m) => m.trim()).filter(Boolean);

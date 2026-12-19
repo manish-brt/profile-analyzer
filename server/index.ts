@@ -1,8 +1,8 @@
 // Local server: the API plus, after `npm run build`, the built web app (dev uses Vite for the app instead).
 import express from 'express';
 import { fileURLToPath } from 'node:url';
-import app from './app';
-import { geminiAvailable, geminiModels } from './gemini';
+import app from './app.js';
+import { geminiAvailable, geminiModels } from './gemini.js';
 
 app.use(express.static(fileURLToPath(new URL('../dist', import.meta.url))));
 

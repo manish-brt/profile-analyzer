@@ -3,8 +3,8 @@
 
 import type {
   Factor, Fix, GeminiLabels, Kind, LabelKey, Labels, Reason, Report, Signals, Verdict,
-} from '../shared/types';
-import { LABEL_KEYS } from '../shared/types';
+} from '../shared/types.js';
+import { LABEL_KEYS } from '../shared/types.js';
 
 // ---------- Tunable constants ----------
 

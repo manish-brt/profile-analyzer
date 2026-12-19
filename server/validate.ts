@@ -1,7 +1,7 @@
 // Trust boundary: the browser is not trusted, so check shape and ranges before scoring.
 
-import type { AnalyzeRequest, Signals } from '../shared/types';
-import { LABEL_KEYS } from '../shared/types';
+import type { AnalyzeRequest, Signals } from '../shared/types.js';
+import { LABEL_KEYS } from '../shared/types.js';
 
 const NUMBER_FIELDS: (keyof Signals)[] = [
   'width', 'height', 'faceCount', 'bgFaceCount', 'faceHeightRatio', 'yaw', 'pitch', 'smile', 'eyesOpen', 'gazeOff',
