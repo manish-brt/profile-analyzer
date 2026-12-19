@@ -1,0 +1,18 @@
+# Build output and dependencies
+node_modules
+dist
+
+# Secrets: any .env file in any folder (keep only the empty template)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local-only tool settings and logs
+.claude/settings.local.json
+*.log
+.DS_Store
+
+# Personal test photos must never be committed
+fixtures/

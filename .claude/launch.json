@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dev", "runtimeExecutable": "env", "runtimeArgs": ["GEMINI_MODEL=gemini-3.5-flash-lite,gemini-3.5-flash", "npm", "run", "dev"], "port": 5173 }
+  ]
+}
