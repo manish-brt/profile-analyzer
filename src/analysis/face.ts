@@ -26,6 +26,7 @@ export function loadFace() {
     });
     return FaceLandmarker.createFromOptions(fs, options('GPU')).catch(() => FaceLandmarker.createFromOptions(fs, options('CPU')));
   });
+  landmarker.catch(() => { landmarker = undefined; }); // a failed download must not block the next try
   return landmarker;
 }
 

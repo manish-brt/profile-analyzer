@@ -17,6 +17,7 @@ describe('validate (trust boundary)', () => {
   it('accepts a valid payload, with or without CLIP and a face', () => {
     expect(validate(req(signals()))).toBeNull();
     expect(validate(req(signals({ clip: null, faceBox: null, faceCount: 0 })))).toBeNull();
+    expect(validate(req({ ...signals(), ageYears: undefined }))).toBeNull(); // older cached page
   });
 
   it('rejects bad input', () => {

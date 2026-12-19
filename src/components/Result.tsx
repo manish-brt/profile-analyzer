@@ -2,7 +2,7 @@ import {
   ArrowCounterClockwise, ArrowRight, Check, CircleNotch, DownloadSimple, Lightning, LockSimple, Prohibit, Robot, Brain, UserCircleDashed, Warning, X,
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import type { Mode, Report, Verdict } from '../../shared/types';
 import { clipState, STEPS } from '../analysis';
 import ScoreRing from './ScoreRing';
@@ -81,7 +81,7 @@ export function ProgressPanel({ step, label }: { step: number; label: string }) 
     <div className="space-y-5" aria-live="polite">
       <div className="card p-6 sm:p-8">
         <h2 className="text-xl">{label}</h2>
-        <p className="mt-1 text-sm text-muted">Runs on your device. Usually a few seconds.</p>
+        <p className="mt-1 text-sm text-muted">{clipProgress < 100 ? 'Runs on your device. The first scan also downloads the checkers, so it can take about half a minute.' : 'Runs on your device. Usually a few seconds.'}</p>
         <ol className="mt-5 space-y-3">
           {STEPS.map((s, i) => {
             const done = i < step, active = i === step;
@@ -118,10 +118,12 @@ export function ProgressPanel({ step, label }: { step: number; label: string }) 
   );
 }
 
-/** Done: score, reasons, breakdown, fixes. */
-export function ResultPanel({ report, mode, onReset }: { report: Report; mode: Mode; onReset?: () => void }) {
+/** Done: score, reasons, breakdown, fixes. `reveal` scrolls to it on stacked layouts, where the photo fills the screen. */
+export function ResultPanel({ report, mode, onReset, reveal = false }: { report: Report; mode: Mode; onReset?: () => void; reveal?: boolean }) {
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (reveal && window.innerWidth < 1024) top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [reveal]);
   return (
-    <motion.div initial="hidden" animate="show" variants={stagger} className="space-y-5">
+    <motion.div ref={top} initial="hidden" animate="show" variants={stagger} className="scroll-mt-24 space-y-5">
       {/* Compact score card: ring + verdict + one line */}
       <motion.section variants={rise} className="card flex items-center gap-4 p-4 sm:p-5" aria-labelledby="score-heading">
         <div className="shrink-0"><ScoreRing score={report.score} verdict={report.verdict} size={88} /></div>

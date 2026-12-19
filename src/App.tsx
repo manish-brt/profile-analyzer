@@ -43,15 +43,17 @@ export default function App() {
 
   const patch = (id: number, p: Partial<Item>) => setItems((list) => list.map((it) => (it.id === id ? { ...it, ...p } : it)));
 
-  /** Validate and add files. Returns the new items, or null if any file was refused. */
+  /** Validate and add files. Returns the new items, or null if none could be used. */
   function add(files: File[], max: number): Item[] | null {
     setError(null);
     const room = Math.max(0, max - items.length);
     const kept = files.slice(0, room); // only check the files we will actually use
     const bad = kept.map(checkFile).find(Boolean);
-    if (bad) { setError(bad); return null; }
-    if (files.length > room) setError(max === 1 ? 'One photo at a time: the first one was used.' : `Compare takes up to ${max} photos; extra ones were left out.`);
-    const fresh = kept.map((file) => ({ id: nextId++, file, src: URL.createObjectURL(file), step: 0 }));
+    const good = kept.filter((f) => !checkFile(f)); // one bad file must not cost the good ones
+    if (bad) setError(good.length ? `One photo was left out. ${bad}` : bad);
+    else if (files.length > room) setError(max === 1 ? 'One photo at a time: the first one was used.' : `Compare takes up to ${max} photos; extra ones were left out.`);
+    if (!good.length) return null;
+    const fresh = good.map((file) => ({ id: nextId++, file, src: URL.createObjectURL(file), step: 0 }));
     setItems((list) => [...list, ...fresh]);
     return fresh;
   }
@@ -163,7 +165,7 @@ export default function App() {
                 <Panel k={status}>
                   {status === 'idle' && <EmptyPanel />}
                   {status === 'scanning' && single && <ProgressPanel step={single.step} label="Scanning your photo" />}
-                  {status === 'done' && single?.report && <ResultPanel report={single.report} mode={mode} onReset={reset} />}
+                  {status === 'done' && single?.report && <ResultPanel report={single.report} mode={mode} onReset={reset} reveal />}
                 </Panel>
               }
             />
@@ -175,7 +177,7 @@ export default function App() {
         {status === 'idle' && items.length === 0 && <Features />}
       </main>
 
-      <footer className="no-print relative pb-10 text-center text-xs text-muted">
+      <footer className="no-print relative px-4 pb-28 text-center sm:pb-10 text-xs text-muted">
         Scores rate photo quality and presentation only — never looks, age, gender, skin tone or body.
       </footer>
 

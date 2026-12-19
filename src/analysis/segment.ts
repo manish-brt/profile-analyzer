@@ -15,6 +15,7 @@ export function loadSegmenter() {
       outputCategoryMask: false,
     }),
   );
+  segmenter.catch(() => { segmenter = undefined; }); // a failed download must not block the next try
   return segmenter;
 }
 

@@ -1,10 +1,10 @@
-import { Crown, Scales, X } from '@phosphor-icons/react';
+import { Crown, Plus, Scales, X } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AnalyzeResponse, Mode } from '../../shared/types';
 import type { Item, Status } from '../App';
 import PhotoStage from './PhotoStage';
-import { barPrimary, MobileBar, ResultPanel, VERDICT_TEXT, Workspace } from './Result';
+import { barIcon, barPrimary, MobileBar, ResultPanel, VERDICT_TEXT, Workspace } from './Result';
 import ScoreRing from './ScoreRing';
 import Uploader from './Uploader';
 
@@ -18,6 +18,10 @@ export default function CompareView({ items, status, ranking, mode, onAdd, onRem
   useEffect(() => { if (status === 'done') setSelected(order[0] ?? 0); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
   const active = items.findIndex((it) => !it.analysis); // the one scanning now
   const chosen = items[selected];
+  const detail = useRef<HTMLDivElement>(null);
+  // The full report sits below the ranking: bring it into view when a photo is picked.
+  const pick = (i: number) => { setSelected(i); requestAnimationFrame(() => detail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  const hint = ['Add 2 or 3 of your photos.', 'Add at least one more photo.', 'Add a third photo, or rank these two.', 'Ready. We rate each one and rank them.'][items.length];
 
   return (
     <div className="space-y-6">
@@ -33,7 +37,7 @@ export default function CompareView({ items, status, ranking, mode, onAdd, onRem
                     <PhotoStage compact src={it.src} step={it.step} faceBox={it.faceBox} />
                   ) : (
                     <button
-                      onClick={() => r && setSelected(i)} disabled={!r} aria-pressed={r ? selected === i : undefined}
+                      onClick={() => r && pick(i)} disabled={!r} aria-pressed={r ? selected === i : undefined}
                       className={`relative block aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-rose-100 text-left transition-shadow duration-200 ${r && selected === i ? 'ring-[3px] ring-primary ring-offset-2' : ''} ${r ? 'cursor-pointer' : 'cursor-default'}`}
                     >
                       <img src={it.src} alt={`Photo ${i + 1}`} className={`h-full w-full object-cover transition duration-500 ${status === 'scanning' && !it.analysis ? 'opacity-50 grayscale' : ''}`} />
@@ -64,14 +68,14 @@ export default function CompareView({ items, status, ranking, mode, onAdd, onRem
             })}
             {status === 'idle' && items.length < 3 && (
               <motion.div key="add" layout className="aspect-[4/5]">
-                <Uploader compact id="compare-upload" max={3 - items.length} onFiles={onAdd} />
+                <Uploader compact id="compare-upload" max={3 - items.length} label={`Add photo ${items.length + 1}`} onFiles={onAdd} />
               </motion.div>
             )}
           </AnimatePresence>
         </div>
         {status === 'idle' && (
           <div className="mt-4 flex items-center justify-between gap-3 px-1">
-            <p className="text-sm text-muted">{items.length < 2 ? 'Add 2 or 3 of your photos.' : 'Ready. We rate each one and rank them.'}</p>
+            <p className="text-sm text-muted">{hint}</p>
             <button disabled={items.length < 2} onClick={onRun} className="hidden min-h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-white shadow-lift transition-all duration-200 hover:bg-primary-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:inline-flex">
               <Scales weight="bold" className="h-5 w-5" aria-hidden />Rank my photos
             </button>
@@ -90,6 +94,7 @@ export default function CompareView({ items, status, ranking, mode, onAdd, onRem
         </motion.div>
       )}
 
+      <div ref={detail} className="scroll-mt-24">
       {status === 'done' && chosen?.report && (
         <AnimatePresence mode="wait">
           <motion.div key={chosen.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
@@ -100,12 +105,18 @@ export default function CompareView({ items, status, ranking, mode, onAdd, onRem
           </motion.div>
         </AnimatePresence>
       )}
+      </div>
 
       {status === 'idle' && (
         <MobileBar>
           {items.length < 2
             ? <label htmlFor="compare-upload" className={barPrimary}>Add photos ({items.length}/3)</label>
-            : <button onClick={onRun} className={barPrimary}><Scales weight="bold" className="h-5 w-5" aria-hidden />Rank my photos</button>}
+            : (
+              <>
+                {items.length < 3 && <label htmlFor="compare-upload" aria-label="Add a third photo" className={barIcon}><Plus weight="bold" className="h-5 w-5" aria-hidden /></label>}
+                <button onClick={onRun} className={barPrimary}><Scales weight="bold" className="h-5 w-5" aria-hidden />Rank {items.length} photos</button>
+              </>
+            )}
         </MobileBar>
       )}
     </div>

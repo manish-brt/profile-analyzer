@@ -14,7 +14,7 @@ const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 15 * 1024 * 1024;
 const LONG_SIDE = 1024;
 const SMART_SIDE = 768;
-const CLIP_TIMEOUT_MS = 90_000; // first visit downloads the model
+const CLIP_WAIT_MS = 20_000; // model still downloading or too slow: score without it, the report says so
 
 export const STEPS = [
   'Reading your photo',
@@ -36,7 +36,7 @@ const notify = () => clipState.listeners.forEach((l) => l());
 worker.onmessage = (e) => {
   const m = e.data;
   if (m.type === 'progress') { clipState.progress = m.progress; notify(); }
-  else if (m.type === 'ready') { clipState.ready = true; notify(); }
+  else if (m.type === 'ready') { clipState.ready = true; clipState.failed = false; notify(); }
   else if (m.type === 'result') { pending.get(m.id)?.resolve(m.labels); pending.delete(m.id); }
   else if (m.type === 'error') {
     if (m.id === -1) { clipState.failed = true; notify(); }
@@ -46,11 +46,10 @@ worker.onmessage = (e) => {
 };
 
 function runClip(blob: Blob): Promise<Labels | null> {
-  if (clipState.failed) return Promise.resolve(null);
   const id = nextId++;
   const result = new Promise<Labels>((resolve, reject) => pending.set(id, { resolve, reject }));
   worker.postMessage({ type: 'run', id, blob });
-  const timeout = new Promise<null>((r) => setTimeout(() => r(null), CLIP_TIMEOUT_MS));
+  const timeout = new Promise<null>((r) => setTimeout(() => r(null), CLIP_WAIT_MS));
   return Promise.race([result, timeout]).catch(() => null);
 }
 

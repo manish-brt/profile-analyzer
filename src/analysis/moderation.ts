@@ -4,7 +4,11 @@ import * as tf from '@tensorflow/tfjs';
 import * as nsfwjs from 'nsfwjs';
 
 let model: Promise<nsfwjs.NSFWJS> | undefined;
-export const loadModeration = () => (model ??= tf.ready().then(() => nsfwjs.load('MobileNetV2')));
+export function loadModeration() {
+  model ??= tf.ready().then(() => nsfwjs.load('MobileNetV2'));
+  model.catch(() => { model = undefined; }); // a failed download must not block the next try
+  return model;
+}
 
 /** Max of Porn / Hentai. "Sexy" is left out on purpose: swimwear and gym photos are normal on dating apps. */
 export async function nsfwScore(canvas: HTMLCanvasElement): Promise<number> {

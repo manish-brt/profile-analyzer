@@ -47,6 +47,7 @@ function load() {
     postMessage({ type: 'ready' });
     return { vision, processor, text };
   })();
+  ready.catch(() => { ready = undefined; }); // a failed download must not block the next try
   return ready;
 }
 
