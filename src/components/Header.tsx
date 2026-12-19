@@ -1,5 +1,5 @@
 import { Brain, LockSimple } from '@phosphor-icons/react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { Mode } from '../../shared/types';
 
 export default function Header({ mode, setMode, smartAvailable, locked = false }: { mode: Mode; setMode: (m: Mode) => void; smartAvailable: boolean; locked?: boolean }) {
@@ -43,6 +43,17 @@ export default function Header({ mode, setMode, smartAvailable, locked = false }
           })}
         </div>
       </div>
+      {/* Smart mode sends a photo off the device: say so where it can't be missed. */}
+      <AnimatePresence initial={false}>
+        {mode === 'smart' && (
+          <motion.div role="status" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden bg-ink text-white">
+            <p className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-2 text-center text-sm font-medium">
+              <Brain weight="bold" className="h-4 w-4 shrink-0 text-secondary" aria-hidden />
+              A small copy goes to Google Gemini for extra checks, not stored.
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

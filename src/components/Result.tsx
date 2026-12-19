@@ -242,6 +242,7 @@ export function PrivacyNote({ mode, report }: { mode: Mode; report?: Report }) {
   // After a result, describe what actually happened to the photo, not the current toggle.
   const how = report ? report.smart : mode === 'private' ? 'off' : 'smart';
   const priv = how === 'off';
+  if (how === 'smart') return null; // already shown in the strip under the header
   const text = {
     off: report ? 'Nothing left your device. Only numbers were scored.' : 'Private mode: your photo never leaves this device.',
     smart: 'A small copy goes to Google Gemini for extra checks, not stored.',
