@@ -94,7 +94,7 @@ export interface Report {
   fixes: Fix[];
   projected: number | null; // score after the top 2 fixes
   ai: { status: 'declared' | 'likely' | 'none'; detail: string };
-  smart: 'off' | 'on' | 'unavailable';
+  smart: 'off' | 'on' | 'unavailable' | 'limited'; // limited = Smart rate limit reached, scored on-device
   notes: string[]; // reconciliation decisions, shown in the raw signals panel
   signals: Signals;
 }

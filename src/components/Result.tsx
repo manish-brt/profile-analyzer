@@ -247,6 +247,7 @@ export function PrivacyNote({ mode, report }: { mode: Mode; report?: Report }) {
     smart: 'A small copy goes to Google Gemini for extra checks, not stored.',
     on: 'Checked with Google Gemini too. Not stored.',
     unavailable: 'Gemini didn’t answer in time, so this is the on-device result.',
+    limited: 'Smart mode limit reached for now, so this is the on-device result. Nothing went to Gemini.',
   }[how];
   return (
     <p className="flex items-center justify-center gap-2 text-center text-xs font-medium text-muted">

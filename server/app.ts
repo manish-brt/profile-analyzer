@@ -4,6 +4,7 @@ import type { ErrorRequestHandler } from 'express';
 import type { AnalyzeRequest, AnalyzeResponse } from '../shared/types.js';
 import { geminiAvailable, geminiLabels } from './gemini.js';
 import { rankReports, scorePhoto } from './scoring.js';
+import { allowSmart } from './rateLimit.js';
 import { validate } from './validate.js';
 
 const app = express();
@@ -19,10 +20,15 @@ app.post('/api/analyze', async (req, res) => {
   const error = validate(body);
   if (error) return res.status(400).json({ error });
 
-  const smart = body.mode === 'smart' && geminiAvailable();
+  const wantsSmart = body.mode === 'smart' && geminiAvailable();
+  // Vercel sets x-real-ip to the caller's address (clients can't override it there).
+  const ip = String(req.headers['x-real-ip'] ?? req.socket.remoteAddress ?? 'unknown');
+  const withImage = body.photos.filter((p) => p.image).length;
+  const limited = wantsSmart && withImage > 0 && !allowSmart(ip, withImage);
+  const smart = wantsSmart && !limited;
   const reports = await Promise.all(
     body.photos.map(async ({ signals, image }) => {
-      if (!smart || !image) return scorePhoto(signals, null, body.mode === 'smart' ? 'unavailable' : 'off');
+      if (!smart || !image) return scorePhoto(signals, null, limited ? 'limited' : body.mode === 'smart' ? 'unavailable' : 'off');
       const labels = await geminiLabels(image);
       return scorePhoto(signals, labels, labels ? 'on' : 'unavailable');
     }),
