@@ -46,3 +46,20 @@ function metadataEnd(bytes: Uint8Array, text: string): number {
   }
   return text.length;
 }
+
+const YEAR_MS = 365.25 * 24 * 3600 * 1000;
+const EXIF_DATE = /(\d{4}):(\d{2}):(\d{2}) \d{2}:\d{2}:\d{2}/g;
+
+/**
+ * Years since the photo was taken, from the EXIF capture date; null when the file has none
+ * (screenshots, edited copies and chat apps strip it), so "no date" is never held against a photo.
+ * shortcut: reads only the first 128 KB, where JPEG keeps EXIF; a PNG or WebP with EXIF at the end gives null. Parse EXIF tags properly if that matters.
+ */
+export function captureAgeYears(buffer: ArrayBuffer, now: number): number | null {
+  const head = new TextDecoder('latin1').decode(new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 131072)));
+  // A file holds several dates (taken, digitised, last edited): the earliest valid one is the capture.
+  const times = [...head.matchAll(EXIF_DATE)]
+    .map((m) => Date.UTC(+m[1], +m[2] - 1, +m[3]))
+    .filter((t) => t > Date.UTC(1990, 0, 1) && t <= now);
+  return times.length ? Math.round(((now - Math.min(...times)) / YEAR_MS) * 10) / 10 : null;
+}

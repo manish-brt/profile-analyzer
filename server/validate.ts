@@ -23,6 +23,7 @@ export function validate(body: AnalyzeRequest): string | null {
     if (b !== null && !(b && in01(b.x) && in01(b.y) && in01(b.w) && in01(b.h))) return `${at}: faceBox must be null or x, y, w, h between 0 and 1`;
     if (s.clip !== null && !(s.clip && LABEL_KEYS.every((k) => in01(s.clip![k])))) return `${at}: clip must be null or every label between 0 and 1`;
     if (typeof s.aiDeclared?.found !== 'boolean') return `${at}: aiDeclared.found must be a boolean`;
+    if (s.ageYears !== null && !(isNum(s.ageYears) && s.ageYears >= 0)) return `${at}: ageYears must be null or a number from 0 up`;
     if (p.image !== undefined && typeof p.image !== 'string') return `${at}: image must be base64 text`;
   }
   return null;

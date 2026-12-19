@@ -53,6 +53,7 @@ export interface Signals {
   nsfw: number; // 0–1
   clip: Labels | null; // null when CLIP could not run
   aiDeclared: AiDeclared;
+  ageYears: number | null; // years since the capture date in the file; null when the file has none
 }
 
 /** Gemini's answer (Smart mode). Booleans with confidence, no appearance fields. */

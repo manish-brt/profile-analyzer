@@ -52,6 +52,7 @@ const STRENGTH_AT = 0.8;
 const WEAKNESS_BELOW = 0.6; // factor score
 const SUB_WEAK_BELOW = 0.55; // one input this weak is worth saying even if its factor is fine
 const FIX_BELOW = 0.9;
+const OLD_PHOTO_YEARS = 2; // older than this gets a note; the score does not change
 
 // ---------- Helpers ----------
 
@@ -293,6 +294,9 @@ export function scorePhoto(s: Signals, gemini: GeminiLabels | null = null, smart
     if (r.score >= STRENGTH_AT && w.value >= WEAKNESS_BELOW) reasons.push({ good: true, text: STRENGTHS[k], kind: r.kind });
     else if ((r.score < WEAKNESS_BELOW || w.value < SUB_WEAK_BELOW) && !reasons.some((x) => x.text === w.weak)) reasons.push({ good: false, text: w.weak, kind: r.kind });
   }
+
+  // "Recent" is a note, not points: the file date can be wrong, and an old photo can still be a good photo.
+  if (s.ageYears !== null && s.ageYears >= OLD_PHOTO_YEARS) reasons.push({ good: false, text: `Taken about ${Math.round(s.ageYears)} years ago, going by the file’s date: a recent photo shows you as you are now`, kind: 'measured' });
 
   // How to improve: factor gains, plus lifting the cap
   // factorGain = the part that raises the raw score; the rest of `gain` comes from lifting the cap.

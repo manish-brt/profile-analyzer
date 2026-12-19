@@ -21,6 +21,7 @@ const good = (over: Partial<Signals> = {}): Signals => ({
   nsfw: 0.01,
   clip: { ...noLabels },
   aiDeclared: { found: false },
+  ageYears: null,
   ...over,
 });
 
@@ -101,6 +102,13 @@ describe('hard stops', () => {
     const r = scorePhoto(good({ faceCount: 2, yaw: 60, blurFace: 0, blurImage: 0, contrastFace: 0, clipHigh: 0.5, eyesOpen: 0, gazeOff: 1, bgClutter: 0.5, subjectFill: 0, smile: 0, backlitRatio: 0.1, width: 500, height: 300 }));
     expect(r.score).toBeLessThan(4);
     expect(r.headline).not.toMatch(/Capped/);
+  });
+
+  it('an old photo gets a note and keeps its score; a recent or undated one gets none', () => {
+    const old = scorePhoto(good({ ageYears: 4.2 }));
+    expect(old.reasons.map((x) => x.text).join()).toMatch(/about 4 years ago/);
+    expect(old.score).toBe(scorePhoto(good()).score);
+    for (const ageYears of [null, 1.9]) expect(scorePhoto(good({ ageYears })).reasons.map((x) => x.text).join()).not.toMatch(/years ago/);
   });
 
   it('low resolution caps at 4', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scanProvenance } from './provenance';
+import { captureAgeYears, scanProvenance } from './provenance';
 
 const JPEG_START = [0xff, 0xd8];
 const SOS = [0xff, 0xda];
@@ -45,5 +45,16 @@ describe('scanProvenance', () => {
 
   it('plain JPEG is not flagged', () => {
     expect(scanProvenance(file(JPEG_START, enc('Exif\x00\x00Canon EOS'), SOS, [1, 2, 3])).found).toBe(false);
+  });
+});
+
+describe('captureAgeYears', () => {
+  const now = Date.UTC(2026, 11, 19);
+  it('uses the earliest date in the file (taken, not last edited)', () => {
+    expect(captureAgeYears(file(JPEG_START, enc('Exif\x00\x002026:12:01 10:00:00\x002022:12:19 09:30:00'), SOS), now)).toBe(4);
+  });
+  it('gives null with no date, a future date or a nonsense date', () => {
+    expect(captureAgeYears(file(JPEG_START, enc('Exif'), SOS), now)).toBeNull();
+    expect(captureAgeYears(file(JPEG_START, enc('2031:01:01 00:00:00 0000:00:00 00:00:00'), SOS), now)).toBeNull();
   });
 });

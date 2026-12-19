@@ -8,7 +8,7 @@ const signals = (over: Partial<Signals> = {}): Signals => ({
   width: 1000, height: 1250, faceCount: 1, bgFaceCount: 0, faceBox: { x: 0.3, y: 0.1, w: 0.3, h: 0.3 },
   faceHeightRatio: 0.3, yaw: 0, pitch: 0, smile: 0.5, eyesOpen: 0.9, gazeOff: 0.1,
   blurFace: 100, blurImage: 100, clipHigh: 0, clipLow: 0, contrastFace: 40, backlitRatio: 1, subjectFill: 0.4, bgClutter: 0.05,
-  nsfw: 0, clip: Object.fromEntries(LABEL_KEYS.map((k) => [k, 0.1])) as Signals['clip'], aiDeclared: { found: false },
+  nsfw: 0, clip: Object.fromEntries(LABEL_KEYS.map((k) => [k, 0.1])) as Signals['clip'], aiDeclared: { found: false }, ageYears: null,
   ...over,
 });
 const req = (s: unknown, n = 1) => ({ mode: 'private', photos: Array.from({ length: n }, () => ({ signals: s })) }) as AnalyzeRequest;

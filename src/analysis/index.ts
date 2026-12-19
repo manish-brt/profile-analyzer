@@ -2,7 +2,7 @@
 
 import type { Box, Labels, Mode, Signals } from '../../shared/types';
 import { measurePixels, type IssueGrid } from './pixels';
-import { scanProvenance } from './provenance';
+import { captureAgeYears, scanProvenance } from './provenance';
 
 // MediaPipe and TensorFlow.js are large: load them after the page has painted, not in the first bundle.
 const models = () => Promise.all([import('./face'), import('./segment'), import('./moderation')]);
@@ -81,7 +81,9 @@ export interface Analysis {
 export async function analyzePhoto(file: File, mode: Mode, onStep: (i: number, faceBox?: Box | null) => void): Promise<Analysis> {
   onStep(0);
   const [{ detectFace }, { segmentPerson }, { nsfwScore }] = await plain(models());
-  const aiDeclared = scanProvenance(await file.arrayBuffer()); // before re-encode wipes metadata
+  const bytes = await file.arrayBuffer(); // read before the canvas re-encode wipes metadata
+  const aiDeclared = scanProvenance(bytes);
+  const ageYears = captureAgeYears(bytes, Date.now());
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error('This file could not be opened as an image.');
   });
@@ -110,7 +112,7 @@ export async function analyzePhoto(file: File, mode: Mode, onStep: (i: number, f
     signals: {
       width, height, faceCount: face.faceCount, bgFaceCount: face.bgFaceCount, faceBox: face.faceBox,
       yaw: face.yaw, pitch: face.pitch, smile: face.smile, eyesOpen: face.eyesOpen, gazeOff: face.gazeOff,
-      faceHeightRatio: face.faceBox?.h ?? 0, ...px, nsfw, clip, aiDeclared,
+      faceHeightRatio: face.faceBox?.h ?? 0, ...px, nsfw, clip, aiDeclared, ageYears,
     },
     overlay: { otherBoxes: face.otherBoxes, grid },
     smartImage,

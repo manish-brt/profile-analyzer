@@ -126,6 +126,7 @@ All images are first resized so the long side is 1024 px and re-encoded via canv
 | `bgClutter` | pixels + mask | Sobel edge density in background pixels only |
 | `nsfw` | NSFWJS | max of Porn / Hentai / Sexy probabilities |
 | `clip` | CLIP | probabilities for label set below |
+| `ageYears` | EXIF capture date | years since the photo was taken, or null; 2+ years adds a note, never points |
 | `aiDeclared` | provenance scan | `{ found: boolean, source: "c2pa" \| "iptc" \| "generator-tag", detail: string }` |
 
 CLIP label set (zero-shot, each scored against its own negative):
