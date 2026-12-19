@@ -47,7 +47,7 @@ Models download from public CDNs on the first visit and are cached by the browse
 
 ## How a photo is scored
 
-1. **The browser measures** ([src/analysis/](src/analysis/)): face position, head angle and expression (MediaPipe), person mask (MediaPipe), blur, clipping, contrast, backlight and background clutter (plain pixel maths), unsafe content (NSFWJS), semantic labels (CLIP, in a Web Worker), and AI markers in the file metadata.
+1. **The browser measures** ([src/analysis/](src/analysis/)): face position, head angle and expression (MediaPipe), person mask (MediaPipe), blur, clipping, contrast, backlight and background clutter (plain pixel maths), unsafe content (NSFWJS), semantic labels (CLIP, in a Web Worker), and from the file metadata: AI markers and the capture date.
 2. **The server scores** ([server/scoring.ts](server/scoring.ts)): pure functions turn those numbers into a report. Every rule and threshold is in this one file.
 
 Seven factors make the score:
@@ -76,6 +76,8 @@ Verdict: 7 or more is "Use it", 5 to 6.9 is "Could work", under 5 or any hard st
 
 Each reason is tagged *measured* (from pixels or the face detector) or *estimated* (from a label model). Fixes show the points they would add, and the report projects the score after the top two.
 
+A photo whose file says it was taken 2 or more years ago gets a note that a recent photo is better. The score does not change, and a photo with no date in the file is never marked down.
+
 Lighting uses clipping and contrast on the person, not absolute brightness, so darker skin is not marked as underexposed and a plain white or black backdrop is not marked as bad light.
 
 ## Where things are
@@ -86,13 +88,16 @@ Lighting uses clipping and contrast on the person, not absolute brightness, so d
 - [src/analysis/](src/analysis/): the on-device detectors and the pipeline that runs them.
 - [src/components/](src/components/): the UI.
 - [shared/types.ts](shared/types.ts): the types the browser and server share.
+- Research behind the weights: [docs/research-notes.md](docs/research-notes.md).
 - Design: [docs/superpowers/specs/2026-12-19-profile-analyzer-design.md](docs/superpowers/specs/2026-12-19-profile-analyzer-design.md). UI tokens: the `@theme` block in [src/index.css](src/index.css) (DatePe theme: Poppins, red #D64545, near-black #232323).
 
 ## Known limits
 
 - The AI check reads what the file declares (C2PA, IPTC, generator tags). It does not verify the C2PA signature, and it cannot prove a photo is real.
 - The unsafe-content check runs in the browser, so the server trusts that number. Fine for rating your own photo; not a moderation gate.
-- The API has no rate limit. Add one before putting it on the public internet, or anyone can spend the Gemini key.
+- Private mode flags nudity only. Smart mode also asks Gemini about graphic violence, weapons, drugs and hate symbols.
+- Smart mode is rate-limited in memory: 20 photos per IP per hour and 300 per day per server instance. Over the limit, the photo is scored on-device and the UI says so. The counts reset when the server restarts.
+- The photo-age note reads the capture date from the first 128 KB of the file, where JPEG keeps it. A PNG or WebP with the date stored at the end gets no note, and a wrong camera clock gives a wrong age.
 - HEIC photos are refused with a message; convert to JPEG first.
 
 ## Handing in

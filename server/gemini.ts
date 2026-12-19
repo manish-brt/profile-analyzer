@@ -17,7 +17,7 @@ For each label, say if it is present and how confident you are (0-1).
 Labels: sunglasses (worn on the face), faceCovered (mask, hand, object or deep hat shadow over the face),
 mirrorSelfie, carSelfie, heavyFilter (beauty filter / heavy smoothing), screenshot (photo of a screen or screenshot),
 aiLooking (AI-generated or cartoon), illustration (drawing, logo or artwork, not a photo).
-Also give faceCount and unsafe (nudity or sexual content).
+Also give faceCount and unsafe (nudity, sexual content, graphic violence, weapons, drugs or hate symbols).
 Never judge or describe the person's looks, age, gender, ethnicity, skin, body or attractiveness.`;
 
 const label = { type: Type.OBJECT, properties: { present: { type: Type.BOOLEAN }, confidence: { type: Type.NUMBER } }, required: ['present', 'confidence'] };
