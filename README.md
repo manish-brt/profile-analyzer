@@ -1,6 +1,6 @@
 # DatePe Profile Photo Analyzer
 
-Upload a profile photo and get a verdict, a score out of 10, the reasons behind it, and fixes ranked by the points they add. Compare mode ranks up to 3 photos and explains the order.
+Upload a profile photo and get a verdict, a score out of 10, the reasons behind it, and fixes ranked by the points they add. Compare mode ranks 2 or 3 photos and explains the order.
 
 The app rates photo quality and presentation only. It never judges looks, age, gender, skin tone or body.
 
@@ -43,7 +43,7 @@ All optional. Copy `server/.env.example` to `server/.env`.
 - **Private (default).** Every check runs in the browser. The server receives numbers only, never the photo.
 - **Smart.** A 768 px copy of the photo also goes to Google Gemini for yes/no labels (sunglasses, covered face, mirror selfie, and so on). The copy is held in memory for that request and is never stored or logged. If Gemini fails or takes over 12 seconds, the app falls back to the Private result and says so.
 
-Models download from public CDNs on the first visit and are cached by the browser. CLIP is the largest.
+Models download from public CDNs on the first visit and are cached by the browser. CLIP is the largest (about 150 MB), so the first scan is slower and the scan panel says so. If CLIP is not ready within 20 seconds, the photo is scored without its label checks and the report says so. A model download that fails is tried again on the next photo.
 
 ## How a photo is scored
 
@@ -98,7 +98,9 @@ Lighting uses clipping and contrast on the person, not absolute brightness, so d
 - Private mode flags nudity only. Smart mode also asks Gemini about graphic violence, weapons, drugs and hate symbols.
 - Smart mode is rate-limited in memory: 20 photos per IP per hour and 300 per day per server instance. Over the limit, the photo is scored on-device and the UI says so. The counts reset when the server restarts.
 - The photo-age note reads the capture date from the first 128 KB of the file, where JPEG keeps it. A PNG or WebP with the date stored at the end gets no note, and a wrong camera clock gives a wrong age.
-- HEIC photos are refused with a message; convert to JPEG first.
+- HEIC photos are refused with a message; convert to JPEG first. The file picker lists only JPEG, PNG and WebP, which lets iPhones hand over a JPEG copy instead (not tested on a device).
+- A first scan that finishes before CLIP has downloaded skips the sunglasses, covered-face, filter and AI-look checks. Scan the photo again once the download bar is gone to get them.
+- In Compare, a file that cannot be used is left out and the others are kept.
 
 ## Handing in
 
